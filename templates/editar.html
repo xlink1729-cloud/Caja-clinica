@@ -3,84 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Movimiento</title>
+    <title>Editar Movimiento - {{ CLINIC_NAME }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-50 p-6 flex items-center justify-center min-h-screen">
     <div class="max-w-lg w-full bg-white p-6 rounded-xl shadow-md border border-gray-200">
         <h2 class="text-xl font-bold mb-4 text-gray-800">📝 Editar Movimiento</h2>
-        
-        <form action="/actualizar-movimiento/{{ m[0] }}" method="POST" class="space-y-4">
-            
-            <!-- Fecha -->
-            <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">Fecha</label>
-                <input type="date" name="fecha" value="{{ m[5] }}" required class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
-            </div>
 
-            <!-- Tipo y Método -->
+        {% if mensaje %}
+        <div class="mb-4 p-3 rounded-lg text-sm font-medium {% if flash_error %}bg-amber-100 text-amber-800{% else %}bg-emerald-100 text-emerald-800{% endif %}">{{ mensaje }}</div>
+        {% endif %}
+
+        <form action="/actualizar-movimiento/{{ m[0] }}" method="POST" class="form-movimiento space-y-4">
             <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Fecha</label>
+                    <input type="date" name="fecha" value="{{ m[5].isoformat() }}" required class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1">Tipo</label>
                     <select name="tipo" class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
-                        <option value="INGRESO" {% if m[1] == 'INGRESO' %}selected{% endif %}>📥 Ingreso</option>
-                        <option value="EGRESO" {% if m[1] == 'EGRESO' %}selected{% endif %}>📤 Egreso</option>
+                        {% for k, v in TIPOS.items() %}<option value="{{ k }}" {% if m[1] == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
                     </select>
                 </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1">Método</label>
                     <select name="metodo" class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
-                        <option value="EFECTIVO" {% if m[6] == 'EFECTIVO' %}selected{% endif %}>💵 Efectivo</option>
-                        <option value="TRANSFERENCIA" {% if m[6] == 'TRANSFERENCIA' %}selected{% endif %}>📱 Transferencia</option>
-                        <option value="DEBITO" {% if m[6] == 'DEBITO' %}selected{% endif %}>💳 Débito</option>
-                        <option value="CREDITO" {% if m[6] == 'CREDITO' %}selected{% endif %}>💳 Crédito</option>
+                        {% for k, v in METODOS.items() %}<option value="{{ k }}" {% if m[6] == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
                     </select>
                 </div>
-            </div>
-
-            <!-- Tipo de Gasto y Socio -->
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Tipo de Gasto</label>
+                <div class="wrap-tipo-gasto">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Tipo de gasto</label>
                     <select name="tipo_gasto" class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
-                        <option value="OPERATIVO" {% if m[7] == 'OPERATIVO' %}selected{% endif %}>🏢 Operativo</option>
-                        <option value="INVERSION" {% if m[7] == 'INVERSION' %}selected{% endif %}>🏗️ Inversión</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Socio / Responsable</label>
-                    <select name="socio" class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
-                        <option value="AMBOS" {% if m[8] == 'AMBOS' %}selected{% endif %}>🤝 Ambos</option>
-                        <option value="PAOLA" {% if m[8] == 'PAOLA' or m[8] == 'NOVIA' %}selected{% endif %}>👤 Paola</option>
-                        <option value="JORGE" {% if m[8] == 'JORGE' or m[8] == 'COMPAÑERO' %}selected{% endif %}>👤 Jorge</option>
+                        {% for k, v in TIPOS_GASTO.items() %}<option value="{{ k }}" {% if m[7] == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
                     </select>
                 </div>
             </div>
 
-            <!-- Concepto -->
+            <div>
+                <label class="label-socio block text-xs font-bold text-gray-600 mb-1">Responsable</label>
+                <select name="socio" class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
+                    {% for k, v in SOCIOS.items() %}<option value="{{ k }}" {% if m[8] == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+                </select>
+                <p class="ayuda text-[11px] text-gray-500 mt-1"></p>
+            </div>
+
             <div>
                 <label class="block text-xs font-bold text-gray-600 mb-1">Concepto</label>
-                <input type="text" name="concepto" value="{{ m[2] }}" required class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
+                <input type="text" name="concepto" value="{{ m[2] }}" required maxlength="200" class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
             </div>
 
-            <!-- Categoría -->
-            <div>
+            <div class="wrap-categoria">
                 <label class="block text-xs font-bold text-gray-600 mb-1">Categoría</label>
-                <input type="text" name="categoria" value="{{ m[3] }}" required class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
+                <input type="text" name="categoria" value="{{ m[3] }}" required maxlength="100" list="lista_categorias" class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
+                <datalist id="lista_categorias">
+                    {% for c in categorias %}<option value="{{ c }}">{% endfor %}
+                </datalist>
             </div>
 
-            <!-- Monto -->
             <div>
                 <label class="block text-xs font-bold text-gray-600 mb-1">Monto ($)</label>
-                <input type="number" step="0.01" name="monto" value="{{ m[4] }}" required class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
+                <input type="number" step="0.01" min="0.01" name="monto" value="{{ '%.2f' % m[4] }}" required class="w-full p-2 border rounded-lg bg-gray-50 text-sm">
             </div>
 
-            <!-- Botones de Acción -->
             <div class="pt-2">
                 <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold w-full py-2.5 rounded-lg shadow-sm transition">Guardar Cambios</button>
                 <a href="/" class="block text-center text-gray-500 hover:text-gray-700 text-sm mt-3 transition">Cancelar</a>
             </div>
         </form>
     </div>
+
+    <script>
+        function ajustarFormulario(form) {
+            const tipo = form.querySelector('[name=tipo]').value;
+            const esPago = tipo === 'PAGO_SOCIO';
+            const esIngreso = tipo === 'INGRESO';
+            const socio = form.querySelector('[name=socio]');
+            const optAmbos = socio.querySelector('option[value=AMBOS]');
+
+            form.querySelector('.wrap-tipo-gasto').classList.toggle('hidden', esPago || esIngreso);
+            form.querySelector('.wrap-categoria').classList.toggle('hidden', esPago);
+            form.querySelector('[name=categoria]').required = !esPago;
+
+            optAmbos.disabled = esPago;
+            optAmbos.hidden = esPago;
+            if (esPago && socio.value === 'AMBOS') socio.value = 'PAOLA';
+
+            form.querySelector('.label-socio').textContent =
+                esPago ? '¿Quién le paga al otro?' : (esIngreso ? '¿Quién recibió?' : '¿Quién pagó?');
+            form.querySelector('.ayuda').textContent =
+                esPago ? 'No cuenta como ingreso ni gasto de la clínica; solo salda la deuda entre socios.'
+                : esIngreso ? 'Ambos = el dinero entró a la caja o cuenta de la clínica.'
+                : 'Ambos = se pagó con dinero de la clínica. Si alguien pagó de su bolsa, elige su nombre.';
+        }
+        const form = document.querySelector('.form-movimiento');
+        form.querySelector('[name=tipo]').addEventListener('change', () => ajustarFormulario(form));
+        ajustarFormulario(form);
+    </script>
 </body>
 </html>
