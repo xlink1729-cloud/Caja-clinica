@@ -45,17 +45,15 @@ if not DATABASE_URL or not ADMIN_PASSWORD:
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
-CLINIC_NAME = os.getenv("CLINIC_NAME", "Fisioser Colima")
-PRIMARY_COLOR = os.getenv("PRIMARY_COLOR", "#10b981")
+CLINIC_NAME = os.getenv("CLINIC_NAME")
+PRIMARY_COLOR = os.getenv("PRIMARY_COLOR")
 TIEMPO_INACTIVIDAD_MINUTOS = int(os.getenv("TIEMPO_INACTIVIDAD_MINUTOS", "10"))
 
 # México (zona centro) no tiene horario de verano desde 2022: siempre UTC-6.
 TZ_MX = timezone(timedelta(hours=-6))
 
-
 def hoy_mx() -> date:
     return datetime.now(TZ_MX).date()
-
 
 TIPOS = {"INGRESO": "📥 Ingreso", "EGRESO": "📤 Egreso", "PAGO_SOCIO": "🤝 Pago entre socios"}
 METODOS = {"EFECTIVO": "💵 Efectivo", "TRANSFERENCIA": "📱 Transferencia",
@@ -69,7 +67,6 @@ psycopg2.extensions.register_type(psycopg2.extensions.new_type(
     psycopg2.extensions.DECIMAL.values, "DEC2FLOAT",
     lambda value, cur: float(value) if value is not None else None,
 ))
-
 
 # ==========================================
 # 2. UTILIDADES
@@ -89,7 +86,6 @@ def mostrar_aviso():
     if flash:
         getattr(st, flash[0])(flash[1])
 
-
 # ==========================================
 # 3. BASE DE DATOS
 # ==========================================
@@ -106,19 +102,16 @@ def db_cursor():
     finally:
         conn.close()
 
-
 def consultar(sql, params=None):
     with db_cursor() as cur:
         cur.execute(sql, params)
         return cur.fetchall()
-
 
 def _tipo_columna(cur, columna):
     cur.execute("SELECT data_type FROM information_schema.columns"
                 " WHERE table_name = 'flujo_caja' AND column_name = %s", (columna,))
     fila = cur.fetchone()
     return fila[0] if fila else None
-
 
 @st.cache_resource
 def init_db():
@@ -149,9 +142,7 @@ def init_db():
         cur.execute("UPDATE flujo_caja SET socio = 'JORGE' WHERE socio = 'COMPAÑERO'")
     return True
 
-
 init_db()
-
 
 # ==========================================
 # 4. LÓGICA DE NEGOCIO
@@ -259,7 +250,6 @@ def calcular_inversion():
         f["%"] = (f["Total invertido"] / total * 100) if total else 0
     return filas, total, ambos, detalle
 
-
 def construir_pdf(movimientos, subtitulo: str) -> bytes:
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=36, leftMargin=36,
@@ -308,7 +298,6 @@ def construir_pdf(movimientos, subtitulo: str) -> bytes:
     story.append(tabla)
     doc.build(story)
     return buffer.getvalue()
-
 
 # ==========================================
 # 5. AUTENTICACIÓN
@@ -379,7 +368,6 @@ if not st.session_state.autenticado:
                     time.sleep(1.5)
                     st.error("❌ Contraseña incorrecta.")
     st.stop()
-
 
 # ==========================================
 # 6. INTERFAZ
